@@ -60,6 +60,7 @@ public final class NemoHub extends JavaPlugin implements PluginMessageListener {
     public int net = -1;
     public final Set<UUID> hidden = new HashSet<>();
     private final Map<UUID, Long> cd = new HashMap<>();
+    public final Set<UUID> inGame = new HashSet<>();
     private BossBar bar;
     private NamespacedKey tagKey;
     private int tick;
@@ -176,6 +177,7 @@ public final class NemoHub extends JavaPlugin implements PluginMessageListener {
     // ===== gracz =====
     public void setupPlayer(Player p) {
         FileConfiguration c = getConfig();
+        inGame.remove(p.getUniqueId());
         p.getInventory().clear();
         p.getInventory().setArmorContents(new ItemStack[4]);
         for (PotionEffect e : p.getActivePotionEffects()) p.removePotionEffect(e.getType());
@@ -204,6 +206,7 @@ public final class NemoHub extends JavaPlugin implements PluginMessageListener {
         if (bar != null) bar.removePlayer(p);
         hidden.remove(p.getUniqueId());
         cd.remove(p.getUniqueId());
+        inGame.remove(p.getUniqueId());
     }
 
     private void initBar() {
@@ -218,7 +221,25 @@ public final class NemoHub extends JavaPlugin implements PluginMessageListener {
     public void reloadAll() {
         reloadConfig();
         initBar();
-        for (Player p : Bukkit.getOnlinePlayers()) { giveItems(p); board(p); tab(p); }
+        for (Player p : Bukkit.getOnlinePlayers()) { if (inGame.contains(p.getUniqueId())) continue; giveItems(p); board(p); tab(p); }
+    }
+
+    /** Zdejmuje z gracza wszystko co lobby: przedmioty, scoreboard, bossbar, tryb przygodowy, latanie. */
+    public void leaveLobby(Player p) {
+        if (!getConfig().getBoolean("lobby.clear-on-leave", true)) return;
+        inGame.add(p.getUniqueId());
+        p.getInventory().clear();
+        p.getInventory().setArmorContents(new ItemStack[4]);
+        p.setGameMode(GameMode.SURVIVAL);
+        p.setFlying(false);
+        p.setAllowFlight(false);
+        if (bar != null) bar.removePlayer(p);
+        p.setScoreboard(Bukkit.getScoreboardManager().getMainScoreboard());
+        p.setPlayerListHeaderFooter("", "");
+        p.resetPlayerTime();
+        p.resetPlayerWeather();
+        p.setHealth(20); p.setFoodLevel(20); p.setFireTicks(0);
+        if (hidden.remove(p.getUniqueId())) for (Player o : Bukkit.getOnlinePlayers()) p.showPlayer(this, o);
     }
 
     // ===== scoreboard / tab =====
@@ -226,6 +247,7 @@ public final class NemoHub extends JavaPlugin implements PluginMessageListener {
         Scoreboard sb = Bukkit.getScoreboardManager().getNewScoreboard();
         Objective o = sb.registerNewObjective("nh", Criteria.DUMMY, ph(getConfig().getString("scoreboard.title", "&5&lNEMO HUB"), p));
         o.setDisplaySlot(DisplaySlot.SIDEBAR);
+        try { o.numberFormat(io.papermc.paper.scoreboard.numbers.NumberFormat.blank()); } catch (Throwable ignored) {}
         int n = Math.min(15, getConfig().getStringList("scoreboard.lines").size());
         for (int i = 0; i < n; i++) {
             String entry = "§" + Integer.toHexString(i) + "§r";
@@ -292,7 +314,7 @@ public final class NemoHub extends JavaPlugin implements PluginMessageListener {
     private void slow() {
         World w = lobbyWorld();
         if (w != null) w.setTime(getConfig().getInt("lobby.night-time", 18000));
-        for (Player p : Bukkit.getOnlinePlayers()) { updateBoard(p); tab(p); }
+        for (Player p : Bukkit.getOnlinePlayers()) { if (inGame.contains(p.getUniqueId())) continue; updateBoard(p); tab(p); }
         if (bar != null) bar.setTitle(ph(getConfig().getString("bossbar.text", ""), null));
     }
 
@@ -384,11 +406,13 @@ public final class NemoHub extends JavaPlugin implements PluginMessageListener {
             case "LOCATION" -> {
                 Location l = U.loc(m.location());
                 if (l == null) { p.sendMessage(U.c("&cTeleport nie jest ustawiony. Admin: stań w miejscu i wpisz /lobby mode set " + m.id() + " location")); return; }
+                leaveLobby(p);
                 p.teleport(l);
                 p.sendTitle(U.c(m.name()), U.c("&7Powodzenia!"), 5, 30, 10);
             }
             case "COMMAND" -> {
                 if (m.command().isEmpty()) { p.sendMessage(U.c("&cKomenda nie jest ustawiona.")); return; }
+                leaveLobby(p);
                 p.performCommand(m.command().replace("%player%", p.getName()));
             }
             default -> p.sendMessage(U.c("&cNieznany typ trybu."));

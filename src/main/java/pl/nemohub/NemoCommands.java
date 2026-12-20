@@ -26,8 +26,8 @@ public final class NemoCommands implements CommandExecutor, TabCompleter {
         Player p = s instanceof Player pp ? pp : null;
         if (a.length == 0) {
             if (p == null) { s.sendMessage(P + "Tylko dla graczy."); return true; }
-            p.teleport(pl.spawn());
-            p.sendMessage(U.c("&5» &dTeleportacja na spawn."));
+            pl.setupPlayer(p);
+            p.sendMessage(U.c("&5» &dTeleportacja na spawn lobby."));
             return true;
         }
         if (!s.hasPermission("nemohub.admin")) { s.sendMessage(P + "§cBrak uprawnień."); return true; }

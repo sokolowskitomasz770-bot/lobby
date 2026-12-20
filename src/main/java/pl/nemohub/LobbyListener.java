@@ -47,6 +47,7 @@ public final class LobbyListener implements Listener {
 
     @EventHandler
     public void onRespawn(PlayerRespawnEvent e) {
+        if (pl.inGame.contains(e.getPlayer().getUniqueId())) return;
         e.setRespawnLocation(pl.spawn());
         org.bukkit.Bukkit.getScheduler().runTask(pl, () -> pl.giveItems(e.getPlayer()));
     }
