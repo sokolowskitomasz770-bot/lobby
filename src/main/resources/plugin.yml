@@ -1,0 +1,17 @@
+name: NemoHubLobby
+version: 1.0.0
+main: pl.nemohub.NemoHub
+api-version: '1.21'
+description: NEMO HUB - fioletowe lobby z wyborem trybow
+commands:
+  lobby:
+    description: Teleport na spawn lobby / panel admina
+    aliases: [hub, spawn, l]
+    usage: /lobby
+  ip:
+    description: Pokazuje IP serwera
+    usage: /ip
+permissions:
+  nemohub.admin:
+    description: Administracja lobby (budowanie, tryby)
+    default: op

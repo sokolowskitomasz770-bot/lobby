@@ -1,0 +1,100 @@
+# ===== NEMO HUB - konfiguracja =====
+# Kolory: &5 ciemny fiolet, &d jasny fiolet, &8 szary. Placeholdery: %player% %online% %ip% %server% %date%
+server:
+  name: "NEMO HUB"
+  ip: "nemohub.pl"          # <-- ZMIEN NA PRAWDZIWE IP SERWERA
+
+lobby:
+  world: "nemohub_lobby"    # swiat lobby (tworzony automatycznie jako pusty swiat)
+  spawn: ""                 # ustawiane automatycznie / komenda /lobby setspawn
+  built: false              # po zbudowaniu mapy ustawia sie na true
+  auto-build: true          # zbuduj mape przy pierwszym starcie
+  adventure-mode: true
+  night-time: 18000         # stala noc (fioletowy klimat)
+  double-jump: true
+
+bossbar:
+  enabled: true
+  text: "&5&lNEMO HUB &8• &d%ip%"
+  color: PURPLE             # PURPLE / PINK / BLUE ...
+
+tab:
+  header:
+    - "&5&m        &d &l%server% &5&m        "
+    - "&7Witaj na serwerze!"
+  footer:
+    - "&dIP: &f%ip%"
+    - "&8Online: &d%online%"
+
+scoreboard:
+  title: "&5&l%server%"
+  lines:
+    - "&8%date%"
+    - " "
+    - "&dGracz: &f%player%"
+    - "&dOnline: &f%online%"
+    - "  "
+    - "&dTryb: &fLobby"
+    - "   "
+    - "&5%ip%"
+
+join:
+  title: "&5&l%server%"
+  subtitle: "&dWitaj, &f%player%&d!"
+  messages:
+    - ""
+    - " &5&l%server% &8» &7Witaj &d%player%&7!"
+    - " &7Wybierz tryb kompasem lub wejdź na fioletową platformę."
+    - " &7IP serwera: &d%ip%"
+    - ""
+
+chat:
+  enabled: true
+  format: "&5{player} &8» &f{message}"
+
+info:
+  lines:
+    - "&5&m                    "
+    - " &d&l%server%"
+    - " &7IP: &f%ip%"
+    - " &7Graczy online: &f%online%"
+    - "&5&m                    "
+
+items:
+  selector:
+    slot: 4
+    name: "&5&lWybór trybów &7(PPM)"
+    lore: ["&7Kliknij, aby wybrać tryb gry"]
+  players:
+    slot: 8
+    lore: ["&7Pokaż / ukryj innych graczy"]
+  info:
+    slot: 0
+    name: "&dInformacje"
+    lore: ["&7IP i dane serwera"]
+
+selector:
+  title: "&5&lWybierz tryb"
+  rows: 3
+
+# ===== TRYBY =====
+# type: BUNGEE   -> przenosi gracza na serwer z BungeeCord/Velocity (pole server = nazwa serwera w proxy)
+# type: LOCATION -> teleport na ten sam serwer (pole location: swiat,x,y,z,yaw,pitch)
+# type: COMMAND  -> gracz wykonuje komende (np. "warp ffa"), %player% = nick
+# pad: platforma teleportujaca na mapie (ustawiana automatycznie przez /lobby build)
+modes:
+  anarchiaffa:
+    name: "&5&lAnarchia &d&lFFA"
+    icon: NETHERITE_SWORD
+    slot: 13
+    lore:
+      - "&7Walka każdy na każdego, bez zasad."
+      - ""
+      - "&dGraczy: &f%online%"
+      - ""
+      - "&eKliknij, aby dołączyć!"
+    type: BUNGEE
+    server: "anarchiaffa"
+    location: ""
+    command: ""
+    pad: ""
